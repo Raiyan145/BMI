@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neon BMI Calculator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      background:#050816;
+      position:relative;
+    }
+
+    body::before{
+      content:"";
+      position:absolute;
+      width:700px;
+      height:700px;
+      background:linear-gradient(#00f0ff,#ff00f7);
+      border-radius:50%;
+      filter:blur(180px);
+      animation:move 10s infinite alternate;
+      opacity:0.5;
+    }
+
+    @keyframes move{
+      0%{ transform:translate(-200px,-100px); }
+      100%{ transform:translate(200px,100px); }
+    }
+
+    .container{
+      position:relative;
+      width:370px;
+      padding:35px;
+      border-radius:28px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:
+        0 0 30px rgba(0,255,255,0.2),
+        0 0 60px rgba(255,0,255,0.15);
+      z-index:2;
+    }
+
+    .title{
+      text-align:center;
+      font-size:32px;
+      font-weight:700;
+      color:#fff;
+      margin-bottom:10px;
+      letter-spacing:1px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#b6c2ff;
+      margin-bottom:30px;
+      font-size:14px;
+    }
+
+    .input-box{
+      margin-bottom:22px;
+    }
+
+    .input-box label{
+      display:block;
+      color:#fff;
+      margin-bottom:10px;
+      font-size:15px;
+      font-weight:500;
+    }
+
+    .input-box input{
+      width:100%;
+      padding:15px;
+      border:none;
+      outline:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.08);
+      color:#fff;
+      font-size:16px;
+      border:1px solid rgba(255,255,255,0.1);
+      transition:0.3s;
+    }
+
+    .input-box input:focus{
+      border-color:#00e5ff;
+      box-shadow:0 0 15px rgba(0,229,255,0.5);
+    }
+
+    /* FIX: Remove spinner arrows from number inputs */
+    .input-box input[type=number]::-webkit-inner-spin-button,
+    .input-box input[type=number]::-webkit-outer-spin-button{
+      -webkit-appearance:none;
+      margin:0;
+    }
+    .input-box input[type=number]{ -moz-appearance:textfield; }
+
+    .btn{
+      width:100%;
+      padding:16px;
+      border:none;
+      border-radius:16px;
+      background:linear-gradient(90deg,#00dbff,#7b2cff);
+      color:#fff;
+      font-size:17px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+      margin-top:5px;
+    }
+
+    .btn:hover{
+      transform:translateY(-3px) scale(1.02);
+      box-shadow:0 0 25px rgba(0,219,255,0.5);
+    }
+
+    .result{
+      margin-top:28px;
+      text-align:center;
+      padding:22px;
+      border-radius:20px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.08);
+      display:none;
+      animation:fade 0.5s ease;
+    }
+
+    @keyframes fade{
+      from{ opacity:0; transform:translateY(10px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    .bmi-value{
+      font-size:52px;
+      font-weight:700;
+      color:#00e5ff;
+      text-shadow:0 0 15px rgba(0,229,255,0.6);
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    /* FIX: Status color classes */
+    .bmi-value.underweight{ color:#00bfff; text-shadow:0 0 15px rgba(0,191,255,0.6); }
+    .bmi-value.normal     { color:#00e676; text-shadow:0 0 15px rgba(0,230,118,0.6); }
+    .bmi-value.overweight { color:#ffab00; text-shadow:0 0 15px rgba(255,171,0,0.6); }
+    .bmi-value.obese      { color:#ff5252; text-shadow:0 0 15px rgba(255,82,82,0.6); }
+
+    .status{
+      margin-top:10px;
+      font-size:22px;
+      font-weight:600;
+      color:#fff;
+    }
+
+    .info{
+      margin-top:8px;
+      color:#c9d3ff;
+      font-size:14px;
+    }
+
+    @media(max-width:450px){
+      .container{ width:92%; padding:28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="title">BMI CHECKER</div>
+    <div class="subtitle">Futuristic Body Mass Index Calculator</div>
+
+    <div class="input-box">
+      <label>Height (cm)</label>
+      <input type="number" id="height" placeholder="Enter your height" min="1">
+    </div>
+
+    <div class="input-box">
+      <label>Weight (kg)</label>
+      <input type="number" id="weight" placeholder="Enter your weight" min="1">
+    </div>
+
+    <button class="btn" onclick="calculateBMI()">Calculate BMI</button>
+
+    <div class="result" id="result">
+      <div class="bmi-value" id="bmiValue">0</div>
+      <div class="status" id="status">Healthy</div>
+      <!-- FIX: Dynamic info message -->
+      <div class="info" id="info">Keep maintaining your health ✨</div>
+    </div>
+
+  </div>
+
+  <script>
+    function calculateBMI() {
+      let heightVal = document.getElementById("height").value;
+      let weightVal = document.getElementById("weight").value;
+
+      // FIX: Validate empty fields
+      if (heightVal === "" || weightVal === "") {
+        alert("Please enter both height and weight.");
+        return;
+      }
+
+      let height = parseFloat(heightVal);
+      let weight = parseFloat(weightVal);
+
+      // FIX: Validate positive numbers
+      if (height <= 0 || weight <= 0) {
+        alert("Height and weight must be greater than zero.");
+        return;
+      }
+
+      // FIX: Validate realistic ranges
+      if (height < 50 || height > 300) {
+        alert("Please enter a valid height between 50 cm and 300 cm.");
+        return;
+      }
+      if (weight < 2 || weight > 500) {
+        alert("Please enter a valid weight between 2 kg and 500 kg.");
+        return;
+      }
+
+      let heightM = height / 100;
+      let bmi = (weight / (heightM * heightM)).toFixed(1);
+
+      let status, info, colorClass;
+
+      // FIX: Each category now has its own message and color
+      if (bmi < 18.5) {
+        status    = "Underweight";
+        info      = "Consider a balanced diet to reach a healthy weight. 🥗";
+        colorClass = "underweight";
+      } else if (bmi < 25) {
+        status    = "Normal";
+        info      = "Great job! Keep maintaining your healthy lifestyle. ✨";
+        colorClass = "normal";
+      } else if (bmi < 30) {
+        status    = "Overweight";
+        info      = "Regular exercise and a balanced diet can help. 🏃";
+        colorClass = "overweight";
+      } else {
+        status    = "Obese";
+        info      = "Please consult a healthcare professional for guidance. 🩺";
+        colorClass = "obese";
+      }
+
+      const resultEl  = document.getElementById("result");
+      const bmiEl     = document.getElementById("bmiValue");
+
+      // Reset animation so it re-triggers on each calculation
+      resultEl.style.display = "none";
+      void resultEl.offsetWidth; // reflow trick
+      resultEl.style.display = "block";
+
+      bmiEl.className = "bmi-value " + colorClass;
+      bmiEl.innerText = bmi;
+      document.getElementById("status").innerText = status;
+      document.getElementById("info").innerText   = info;
+    }
+  </script>
+
+</body>
+</html>
